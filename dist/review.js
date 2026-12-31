@@ -1,0 +1,17 @@
+// Pure review operations shared with the Node test suite.
+function clock(seconds){
+  const n=Math.round(Math.max(0, seconds)*10);
+  return [Math.floor(n/600),Math.floor(n/10)%60].map(v=>String(v).padStart(2,'0')).join(':')+'.'+n%10;
+}
+function span(durations){
+  const real=durations.filter(n=>Number.isFinite(n)&&n>0);
+  return real.length ? Math.min(...real) : 8;
+}
+function ordered(notes){
+  return [...notes].sort((a,b)=>a.at-b.at);
+}
+function report(names,duration,notes,choice,t){
+  return ['Takepair', 'A · '+names[0], 'B · '+names[1],t('range')+' · '+clock(duration),
+    t('best')+' · '+(choice||t('undecided')),'',...ordered(notes).map(n=>clock(n.at)+' ['+(n.take==='AB'?'A+B':n.take)+'] '+n.text)].join('\n');
+}
+if(typeof module!=='undefined')module.exports={clock,span,ordered,report};

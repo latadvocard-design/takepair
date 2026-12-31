@@ -1,0 +1,12 @@
+*.mp4
+*.webm
+*.mov
+*.m4v
+*.avi
+*.mkv
+*.zip
+Takepair-*.txt
+.env*
+.DS_Store
+node_modules/
+

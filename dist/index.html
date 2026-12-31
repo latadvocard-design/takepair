@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Takepair · Creative Studio</title>
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect x="2" y="6" width="21" height="25" rx="6" transform="rotate(-11 12 18)" fill="#b0a1ff"/><rect x="12" y="4" width="22" height="27" rx="6" transform="rotate(9 22 18)" fill="#5a40e2"/><path fill="white" d="M20 12L28 18L19 23Z"/></svg>Takepair</div>
+<span class="studio">Creative Studio</span>
+<div class="spacer"></div>
+<button class="icon" id="help" data-tip="help" data-i="help"></button>
+<button id="lang" class="icon" data-tip="language">EN</button>
+<button id="export" class="black" data-i="export" data-t="export"></button>
+</div></header>
+<main class="wrap">
+<div class="headline"><h1 data-t="title"></h1>
+<button id="example" data-t="demo" class="pill" data-i="film"></button>
+<div class="spacer"></div><button id="files" data-i="folder" data-t="files" class="purple"></button>
+<input id="bothFiles" type="file" multiple accept="video/*" hidden>
+</div>
+<div class="work">
+<section id="viewer">
+<div class="views">
+<div id="panelA" class="panel">
+<div class="media"><canvas></canvas><video muted playsinline hidden preload="auto"></video></div>
+<button class="pick" data-side="0"><b>A</b><span></span><i data-i="swap"></i></button>
+<input type="file" accept="video/*" hidden>
+</div>
+<div id="panelB" class="panel">
+<div class="media"><canvas></canvas><video muted playsinline hidden preload="auto"></video></div>
+<button class="pick" data-side="1"><b>B</b><span></span><i data-i="swap"></i></button>
+<input type="file" accept="video/*" hidden>
+</div>
+</div>
+<div id="player">
+<div class="timer"><output id="now">00:00.0</output><div class="timeline"><input id="seek" type="range" value="0" min="0" max="8" step="0.01" data-tip="seek"><div id="markers"></div></div><span id="end">00:08.0</span></div>
+<div class="row controls">
+<button id="speed" data-tip="speed" class="soft">1×</button>
+<div class="center">
+<button id="back" class="icon" data-i="back" data-tip="back"></button>
+<button id="play" class="black" data-i="play" data-tip="play"></button>
+<button id="next" class="icon" data-i="next" data-tip="next"></button>
+</div>
+<button class="soft" id="sound" data-i="mute" data-tip="sound"></button>
+</div>
+</div>
+<div class="local" data-i="lock" data-t="privacy"></div>
+</section>
+<aside>
+<div class="row"><h2 data-t="notes"></h2><span id="count"></span></div>
+<form id="form">
+<div class="row"><button type="button" id="stamp" data-tip="stamp" data-i="time"><span>00:00.0</span></button>
+<div class="spacer"></div><div class="switch" id="target"><button type="button" data-v="A">A</button><button type="button" data-v="B">B</button><button type="button" data-v="AB" data-t="both" aria-pressed="true"></button></div></div>
+<textarea maxlength="1200" required rows="3" id="comment" data-tip="comment"></textarea>
+<button class="purple full" id="add" data-t="add" data-i="plus"></button>
+</form>
+<div id="list"></div>
+<section id="verdict">
+<h3 data-t="best"></h3>
+<div class="switch" id="winner"><button data-v="A" data-t="takeA"></button><button data-v="B" data-t="takeB"></button><button data-v="" aria-pressed="true" data-t="undecided"></button></div>
+</section>
+</aside>
+</div>
+</main>
+<dialog id="modal"><div class="row"><h2></h2><div class="spacer"></div><button class="icon" id="close" data-i="close" data-tip="close"></button></div><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="scene.js"></script>
+<script src="review.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
