@@ -8,7 +8,7 @@ const fs=require('node:fs'),os=require('node:os');
   const browser=await chromium.launch({headless:true});
   const folder=fs.mkdtempSync(path.join(os.tmpdir(),'takepair-smoke-'));
   try{
-    const p=await browser.newPage({viewport:{width:1440,height:900}});
+    const p=await browser.newPage({viewport:{width:1440,height:1200}});
     const errors=[];p.on('pageerror',e=>errors.push(e.message));
     await p.goto(pathToFileURL(path.resolve(__dirname,'../dist/index.html')).href);
     const click=id=>p.locator(id).click();
@@ -21,7 +21,8 @@ const fs=require('node:fs'),os=require('node:os');
     await create(0,.5,'A');
     assert.deepEqual(await p.locator('.fragment-card').evaluateAll(xs=>xs.map(x=>x.dataset.key)),['2:A','1:A','1:B']);
     await click('[data-key="2:A"] .insert');
-    await p.locator('[data-key="1:B"]').dragTo(p.locator('#sequence'),{targetPosition:{x:300,y:20}});
+    const firstBlock=p.locator('#sequence .segment-block').first();const firstRect=await firstBlock.boundingBox();
+    await p.locator('[data-key="1:B"] .drag-handle').dragTo(firstBlock,{targetPosition:{x:firstRect.width-4,y:10}});
     assert.equal(await p.locator('#sequence .segment-block').count(),2);
     assert.equal(await p.locator('#editDuration').textContent(),'00:01.0');
     const blocks=p.locator('#sequence .segment-block');

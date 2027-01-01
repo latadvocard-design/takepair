@@ -242,7 +242,7 @@ function select(group,value){
 }
 const noteKey=n=>n.number+':'+n.take;
 const listed=()=>manualSort?notes.slice():notes.slice().sort((a,b)=>a.inMs-b.inMs||a.number-b.number||a.take.localeCompare(b.take));
-function dragStart(e,kind,index){drag={kind,index};e.dataTransfer.effectAllowed=kind==='note'?'copyMove':'move';e.dataTransfer.setData('text/plain','takepair');}
+function dragStart(e,kind,index){drag={kind,index};e.dataTransfer.effectAllowed=kind==='note'?'copyMove':'move';e.dataTransfer.setData('text/plain','takepair');e.dataTransfer.setData('application/x-takepair',JSON.stringify(drag));}
 function clearDrag(){drag=null;$$('.drop-before,.drop-after,.drop-over').forEach(x=>x.classList.remove('drop-before','drop-after','drop-over'))}
 document.addEventListener('dragend',clearDrag);
 function dropBoundary(e,node,horizontal){const r=node.getBoundingClientRect();return horizontal?e.clientX>=r.left+r.width/2:e.clientY>=r.top+r.height/2}
@@ -254,7 +254,7 @@ function showDrop(e,horizontal){
   node.classList.toggle('drop-before',!after);node.classList.toggle('drop-after',after);
 }
 function bindDrop(node,horizontal,accept,index){
-  node.ondragover=e=>{if(drag)showDrop(e,horizontal)};
+  node.ondragover=e=>{if(drag||Array.from(e.dataTransfer.types).includes('application/x-takepair')){showDrop(e,horizontal);e.dataTransfer.dropEffect=drag?.kind==='note'&&horizontal?'copy':'move'}};
   node.ondragleave=()=>node.classList.remove('drop-before','drop-after');
   node.ondrop=e=>{if(drag)dropOn(e,null,index,horizontal,accept)};
 }
@@ -280,6 +280,7 @@ function renderNotes(){
   for(const [idx,n] of rows.entries()){
     const item=el('div','','item fragment-card'),row=el('div','','row'),jump=el('button','#'+n.number+'  '+clock(n.inMs/1000)+' – '+clock(n.outMs/1000),'jump'),del=el('button','','icon'),add=el('button','','soft insert');
     item.draggable=true;item.dataset.key=noteKey(n);item.ondragstart=e=>dragStart(e,'note',noteKey(n));
+    const handle=el('span','⠿','drag-handle');handle.draggable=true;tip(handle,t('dragHint'));handle.ondragstart=e=>{e.stopPropagation();dragStart(e,'note',noteKey(n))};
     bindDrop(item,false,boundary=>{
       if(drag.kind!=='note')return;const from=rows.findIndex(x=>noteKey(x)===drag.index);if(from<0)return;
       notes=TakepairEdit.moveTo(rows,from,boundary);manualSort=true;dirty=true;renderNotes()
@@ -287,7 +288,7 @@ function renderNotes(){
     jump.onclick=()=>sourceAt(n.inMs/1000);tip(jump,t('marker')+' '+n.number+' · '+clock(n.inMs/1000)+' – '+clock(n.outMs/1000));
     del.append(icon('trash'));tip(del,t('remove'));del.onclick=()=>{notes=notes.filter(a=>a!==n);dirty=true;renderNotes()};
     add.append(icon('plus'));tip(add,t('insert'));add.onclick=()=>insertNote(n);
-    row.append(el('span',n.take,'tag take-'+n.take),jump,el('div','','spacer'),add,del);item.append(row);
+    row.append(handle,el('span',n.take,'tag take-'+n.take),jump,el('div','','spacer'),add,del);item.append(row);
     if(n.text)item.append(el('p',n.text));list.append(item);
     const mark=el('div',String(n.number),'range-marker take-'+n.take);
     mark.style.left=100*n.inMs/(duration*1000)+'%';mark.style.width=100*(n.outMs-n.inMs)/(duration*1000)+'%';markers.append(mark);
@@ -304,7 +305,7 @@ rangeRail.onpointercancel=()=>{rangeAnchor=null};
 $('#markIn').onclick=()=>{activate('compare');stop();inPoint=position;if(outPoint!==null&&outPoint<=inPoint)outPoint=null;renderSelection()};
 $('#markOut').onclick=()=>{activate('compare');stop();outPoint=position;renderSelection()};
 const rail=$('#sequence');
-rail.ondragover=e=>{if(drag){e.preventDefault();rail.classList.add('drop-over')}};
+rail.ondragover=e=>{if(drag){e.preventDefault();e.dataTransfer.dropEffect=drag.kind==='note'?'copy':'move';rail.classList.add('drop-over')}};
 rail.ondragleave=e=>{if(!rail.contains(e.relatedTarget))rail.classList.remove('drop-over')};
 rail.ondrop=e=>{if(drag){e.preventDefault();acceptTimeline(segments.length);clearDrag()}};
 let timer;
