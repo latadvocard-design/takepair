@@ -1,6 +1,6 @@
 # Takepair
 
-Takepair is an early-stage, local-first tool for creators who work with multiple takes of short AI-generated videos. It helps them compare two versions, select the better take, and record timestamped feedback without uploading their footage.
+Takepair is an early-stage, local-first tool for creators who work with multiple takes of short AI-generated videos. It helps them compare two versions, assemble selected excerpts, and add timestamped markers without uploading their footage.
 
 **Current version:** an offline, dependency-free browser prototype for desktop use. The planned product is a Windows video editor for short-form creators, with a workflow built around comparing, selecting, editing and exporting AI-generated takes.
 
@@ -8,9 +8,10 @@ Takepair is an early-stage, local-first tool for creators who work with multiple
 
 - Side-by-side synchronized A/B playback with a shared timeline.
 - Local video imports, slow playback and 0.1-second stepping.
-- Timestamped notes for either or both takes.
+- One-click numbered markers for either or both takes, with optional comments.
 - Mark in/out points on the shared playhead, add excerpts from A or B to a continuous assembly, reorder and delete segments, undo assembly changes, and download a versioned JSON edit plan.
-- Selecting the preferred take and exporting a text review.
+- Single-window playback of the resulting sequence, with scrubbing, source audio and switching back to A/B comparison.
+- Optional text report and JSON edit plan.
 - English and Russian interface; a built-in synthetic demo.
 - Unit tests for review timing and report generation.
 
@@ -26,14 +27,14 @@ Download and extract the source, then open `dist/index.html` in a modern desktop
 
 1. Press play to compare the two built-in animated illustrations, or choose two local video files together. The first file returned by your picker is A. Select a take’s name to replace only that file.
 2. Both takes start at zero. Scrub the shared timeline, try 0.5× or 0.25× speed, or step 0.1 seconds at a time. The speaker button selects the audio source. The example is silent.
-3. Pause and attach a note to A, B or both. Click any saved time to revisit it. Select the take you prefer.
-4. Export and copy or download the UTF-8 text report **before leaving the page**. The report includes file names and text, including any unfinished note in the editor. Review them before sharing.
+3. Click **Add marker** at any moment, even while playing. Markers are numbered automatically; comments are optional. Click a marker to revisit its source time.
+4. Open **Report** and copy or download the optional UTF-8 text report **before leaving the page**. The report includes file names and text, including any unfinished note in the editor. Review them before sharing.
 
 ## Assemble selected segments
 
-Move the shared playhead to the start of an excerpt and click **Set in**. Move it to the end and click **Set out**, then choose **+ Take A** or **+ Take B**. Repeat to form the intended sequence. Use the arrows to reorder, remove an excerpt to close its gap, or undo the last assembly change. Clicking an excerpt jumps to its source start. **Save edit plan** downloads a JSON document with source names, source in/out points and contiguous output positions in integer milliseconds.
+Move the shared playhead to the start of an excerpt and click **Set in**. Move it to the end and click **Set out**, then choose **+ Take A** or **+ Take B**. Repeat to form the intended sequence. Use the arrows to reorder, remove an excerpt to close its gap, or undo the last assembly change. Clicking an excerpt jumps to its source start. The optional **Plan JSON** button in Report downloads a JSON document with source names, source in/out points and contiguous output positions in integer milliseconds.
 
-The assembly is an edit plan only. It does not render MP4 or play the assembled result yet. The plan is local and includes filenames; it is not a project-transfer feature.
+Click **Preview assembly** to play the selected excerpts sequentially in a single Result window. Scrub on the output timeline, or switch back to Compare A/B. Browser decoding may cause brief delays at cuts. MP4 export is not implemented yet. The optional JSON plan contains filenames; it is not a project-transfer feature.
 
 ## Example review
 
@@ -42,10 +43,9 @@ Takepair
 A · pan-left.mp4
 B · pan-right.mp4
 Shared duration · 00:07.5
-Editor’s pick · A
 
-00:01.8 [B] The wrist jumps on the turn.
-00:04.1 [A+B] Cut before the door closes.
+#1 00:01.8 [B]
+#2 00:04.1 [A+B] Cut before the door closes.
 ```
 
 ## Boundaries

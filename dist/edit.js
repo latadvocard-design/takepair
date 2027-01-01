@@ -15,6 +15,14 @@
       return {...item,startMs,endMs:at};
     });
   }
+  // A cut belongs to the following segment, except the final endpoint.
+  function locate(items, positionMs) {
+    if(!items.length || !Number.isFinite(positionMs)) return null;
+    const end=items.at(-1).endMs,at=Math.max(0,Math.min(positionMs,end));
+    const index=at===end?items.length-1:items.findIndex(item=>at<item.endMs);
+    const item=items[index];
+    return {index,atMs:at,sourceMs:item.inMs+at-item.startMs};
+  }
   function reorder(items,index,delta) {
     const next=index+delta;
     if(!Number.isInteger(index)||![-1,1].includes(delta)||index<0||index>=items.length||next<0||next>=items.length) return items.slice();
@@ -26,7 +34,7 @@
     const clips=layout(items);
     return {format:'takepair-edit-plan',version:1,timeUnit:'ms',sources:{A:sources[0],B:sources[1]},durationMs:clips.at(-1)?.endMs||0,clips};
   }
-  const api={segment,layout,reorder,editPlan};
+  const api={segment,layout,locate,reorder,editPlan};
   if(typeof module!=='undefined')module.exports=api;
   else root.TakepairEdit=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {segment,layout,reorder,editPlan}=require('../dist/edit.js');
+const {segment,layout,locate,reorder,editPlan}=require('../dist/edit.js');
 test('segment uses integer milliseconds and validates input',()=>{
   assert.deepEqual(segment('A',0.001,1.2345,8),{take:'A',inMs:1,outMs:1235});
   for(const args of [['A',2,1,8],['A',1,1,8],['A',-1,2,8],['B',0,9,8],['C',0,1,8],['A',NaN,1,8]]) assert.equal(segment(...args),null);
@@ -22,4 +22,22 @@ test('edit plan is versioned and keeps source offsets separate from timeline off
   assert.deepEqual(plan.sources,{A:'a.mp4',B:'b.mp4'});
   assert.deepEqual(plan.clips[0],{take:'B',inMs:2000,outMs:3000,startMs:0,endMs:1000});
   assert.equal(editPlan([],['a','b']).durationMs,0);
+});
+
+test('assembly maps output positions across A/B cuts to their source time',()=>{
+  const l=layout([segment('A',2,4,8),segment('B',5,6,8),segment('A',1,2,8)]);
+  assert.deepEqual(locate(l,0),{index:0,atMs:0,sourceMs:2000});
+  assert.deepEqual(locate(l,1999),{index:0,atMs:1999,sourceMs:3999});
+  assert.deepEqual(locate(l,2000),{index:1,atMs:2000,sourceMs:5000});
+  assert.deepEqual(locate(l,3000),{index:2,atMs:3000,sourceMs:1000});
+  assert.deepEqual(locate(l,4000),{index:2,atMs:4000,sourceMs:2000});
+  assert.deepEqual(locate(l,5000),locate(l,4000));
+  assert.deepEqual(locate(l,-50),locate(l,0));
+  assert.equal(locate([],0),null);
+  assert.equal(locate(l,NaN),null);
+});
+test('preview uses the reordered timeline, not original segment order',()=>{
+  const l=layout(reorder([segment('A',2,4,8),segment('B',5,6,8)],0,1));
+  assert.deepEqual(locate(l,0),{index:0,atMs:0,sourceMs:5000});
+  assert.deepEqual(locate(l,1000),{index:1,atMs:1000,sourceMs:2000});
 });

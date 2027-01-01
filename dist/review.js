@@ -10,8 +10,11 @@ function span(durations){
 function ordered(notes){
   return [...notes].sort((a,b)=>a.at-b.at);
 }
-function report(names,duration,notes,choice,t){
-  return ['Takepair', 'A · '+names[0], 'B · '+names[1],t('range')+' · '+clock(duration),
-    t('best')+' · '+(choice||t('undecided')),'',...ordered(notes).map(n=>clock(n.at)+' ['+(n.take==='AB'?'A+B':n.take)+'] '+n.text)].join('\n');
+function numberedMark(number,at,take,text=''){
+  return {number,at,take,text:text.trim()};
 }
-if(typeof module!=='undefined')module.exports={clock,span,ordered,report};
+function report(names,duration,notes,choice,t,showChoice=true){
+  return ['Takepair', 'A · '+names[0], 'B · '+names[1],t('range')+' · '+clock(duration),
+    ...(showChoice?[t('best')+' · '+(choice||t('undecided'))]:[]),'',...ordered(notes).map(n=>(n.number?'#'+n.number+' ':'')+clock(n.at)+' ['+(n.take==='AB'?'A+B':n.take)+']'+(n.text?' '+n.text:''))].join('\n');
+}
+if(typeof module!=='undefined')module.exports={clock,span,ordered,numberedMark,report};

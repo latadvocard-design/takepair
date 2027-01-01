@@ -120,3 +120,19 @@ dialog::backdrop{background:#13112a70;backdrop-filter:blur(3px)}
 .edit-actions{margin-top:12px;flex-wrap:wrap}
 button:disabled{opacity:.42;cursor:not-allowed;transform:none}
 @media(max-width:620px){#editor{padding:12px}.edit-range{grid-template-columns:1fr 1fr}.segment-row{flex-wrap:wrap}.segment-position{margin-left:auto}.segment-label{font-size:12px}}
+.view-tabs{margin-bottom:12px}
+.view-tabs .switch button{min-height:36px;padding:0 13px}
+.result-view .views{grid-template-columns:1fr;justify-items:center;background:#171721;border-radius:18px;padding:10px}
+.result-view .panel{width:min(100%,340px);border-radius:12px}
+.result-view .media,.result-view.real .media{aspect-ratio:9/16}
+.result-view .pick{display:none}
+.result-view #markers{display:none}
+.segment-block.active-segment{box-shadow:inset 0 0 0 3px #fff9}
+#markers{inset:-6px 7px 0;pointer-events:none}
+#markers .number-marker{position:absolute;min-width:21px;min-height:21px;height:21px;padding:0 4px;transform:translateX(-50%);top:-12px;border-radius:7px;background:var(--accent);color:white;font-size:11px;box-shadow:0 1px 3px #0003;pointer-events:auto}
+#markers .number-marker:hover{background:#4931c8}
+.quick-mark{margin-top:12px}
+#noteDetails{font-size:13px;margin-top:10px;color:var(--muted)}
+#noteDetails summary{cursor:pointer}
+#noteDetails textarea{min-height:62px}
+#previewNote{text-align:center;justify-content:center}
