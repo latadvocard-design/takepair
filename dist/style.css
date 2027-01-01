@@ -99,3 +99,24 @@ dialog::backdrop{background:#13112a70;backdrop-filter:blur(3px)}
 .real .pick i{margin-left:auto}
 @media(min-width:981px){.real .media{aspect-ratio:4/5}}
 @media(max-width:620px){.real .pick{padding:5px;min-height:34px}}
+#editor{margin-top:14px;padding:18px 20px;background:white;border:1px solid var(--line);border-radius:18px}
+.edit-heading h2{font-size:20px}
+#editDuration{color:var(--accent);font-weight:650;font-variant-numeric:tabular-nums}
+.edit-range{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:14px}
+.edit-range button{padding:6px;min-height:40px;white-space:nowrap;min-width:0}
+.edit-range .soft{width:100%;flex-direction:column;gap:1px;font-size:12px;font-weight:500}
+.edit-range output{font-size:14px;font-weight:700}
+.edit-range .alt{background:#187c72}.edit-range .alt:hover{background:#12655d}
+.edit-hint{margin:10px 0;justify-content:start;text-align:left}
+#sequence{display:flex;gap:2px;align-items:stretch;min-height:44px;padding:4px;background:#f1f0f8;border-radius:9px;overflow-x:auto}
+.edit-empty{color:var(--muted);font-size:13px;margin:auto;padding:5px}
+.segment-block{flex-basis:0;min-width:32px;padding:5px;min-height:38px;color:white;border-radius:5px;overflow:hidden}
+.segment-block.take-A{background:#5c43da}.segment-block.take-B{background:#187c72}
+.segment-row{display:flex;align-items:center;gap:5px;padding:6px 0;border-bottom:1px solid var(--line)}
+.segment-row .soft,.segment-row .icon{min-height:32px;min-width:32px;width:32px;padding:0}
+.segment-row .icon svg{width:16px}
+.segment-label{font-variant-numeric:tabular-nums;padding:0 3px;font-size:13px;min-height:30px;text-align:left;justify-content:start;color:var(--accent)}
+.segment-position{margin-left:auto;white-space:nowrap;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.edit-actions{margin-top:12px;flex-wrap:wrap}
+button:disabled{opacity:.42;cursor:not-allowed;transform:none}
+@media(max-width:620px){#editor{padding:12px}.edit-range{grid-template-columns:1fr 1fr}.segment-row{flex-wrap:wrap}.segment-position{margin-left:auto}.segment-label{font-size:12px}}

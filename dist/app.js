@@ -21,13 +21,22 @@ const words={
   invalid:['Выбери два видео, которые воспроизводятся в браузере. Попробуй MP4 (H.264).','Choose two playable videos. Try MP4 (H.264).'],
   retry:['Не удалось воспроизвести оба файла. Проверь формат и попробуй снова.','Playback failed. Check video compatibility and try again.'],
   reset:['Начать новое сравнение?','Start another comparison?'],
-  discard:['Текущие заметки и выбор дубля будут сброшены. Сохрани их через Экспорт, если они нужны.','This clears the current notes and pick. Export first if you need to keep them.'],
+  discard:['Текущие заметки, выбранные фрагменты и выбор дубля будут сброшены. Сохрани отчёт и план монтажа, если они нужны.','This clears the current notes, segments and pick. Save the report and edit plan first if needed.'],
   ok:['Начать заново','Start over'],cancel:['Отмена','Cancel'],copy:['Скопировать','Copy'],download:['Скачать .txt','Save .txt'],
   copied:['Скопировано','Copied'],manual:['Выдели текст и скопируй вручную','Select the text and copy it manually'],
   silent:['В примере нет звука','The demo is silent'],soundOn:['Звук дубля','Audio from take'],
   wait:['Открываю видео…','Opening videos…'],limit:['Сравнение по длине короткого дубля','Using the shorter take’s duration'],
   noNotes:['Поставь видео на паузу и отметь нужный момент.','Pause to mark a moment.'],
-  tryDemo:['Смотреть пример','View demo']
+  tryDemo:['Смотреть пример','View demo'],
+  assembly:['Сборка ролика','Edit assembly'],markIn:['Начало','Set in'],markOut:['Конец','Set out'],
+  addA:['+ Дубль A','+ Take A'],addB:['+ Дубль B','+ Take B'],
+  editHint:['Поставь курсор в начало и конец удачного фрагмента, затем добавь его из A или B.','Set the playhead at the start and end of a good segment, then add it from A or B.'],
+  emptyEdit:['Здесь появятся выбранные фрагменты.','Selected segments will appear here.'],
+  invalidRange:['Конец фрагмента должен быть позже начала.','The end must be after the start.'],
+  missingTake:['Сначала открой выбранный дубль.','Open the selected take first.'],
+  undoEdit:['Отменить','Undo'],savePlan:['Скачать план монтажа','Save edit plan'],
+  up:['Раньше','Move earlier'],down:['Позже','Move later'],removeClip:['Удалить фрагмент','Remove segment'],
+  jumpClip:['К началу фрагмента','Jump to segment start'],timelineLabel:['Монтажная шкала','Assembly timeline']
 };
 const icons={
   help:'M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4.8 2.4Q12 12.5 12 14M12 17h.01',
@@ -58,6 +67,7 @@ let en=0;
 const t=k=>words[k][en];
 const clips=$$('.panel').map((p,i)=>({p,draw:coast(p.querySelector('canvas'),i===1),v:p.querySelector('video'),url:'',name:''}));
 let position=0,duration=8,running=false,rate=1,sound=-1,frame=0,last=0,session=0;
+let segments=[],editHistory=[],inPoint=0,outPoint=8;
 let notes=[],winner='',target='AB',dirty=false,opening=0;
 const videos=()=>clips.filter(x=>x.url);
 const nameOf=(clip,i)=>clip.name||t(i?'night':'day');
@@ -79,7 +89,7 @@ function render(){
     x.p.querySelector('.pick span').textContent=nameOf(x,i);
     tip(x.p.querySelector('.pick'),t('swap')+' '+(i?'B':'A')+' · '+nameOf(x,i));
   });
-  playbackIcon();speaker();renderNotes();paint();
+  playbackIcon();speaker();renderNotes();renderEdit();paint();
 }
 function speaker(){
   const b=$('#sound');
@@ -143,6 +153,54 @@ function renderNotes(){
   select('target',target);select('winner',winner);
 }
 let timer;
+function renderEdit(){
+  $('#inPoint').textContent=clock(inPoint);
+  $('#outPoint').textContent=clock(outPoint);
+  $('#undoEdit').disabled=!editHistory.length;
+  $('#savePlan').disabled=!segments.length;
+  $('#addA').disabled=!!videos().length&&!clips[0].url;
+  $('#addB').disabled=!!videos().length&&!clips[1].url;
+  const items=TakepairEdit.layout(segments),total=items.at(-1)?.endMs||0;
+  $('#editDuration').textContent=clock(total/1000);
+  const rail=$('#sequence'),list=$('#segments');
+  rail.replaceChildren();list.replaceChildren();rail.setAttribute('aria-label',t('timelineLabel'));
+  if(!items.length){rail.append(el('span',t('emptyEdit'),'edit-empty'));return}
+  for(const [idx,item] of items.entries()){
+    const block=el('button',item.take,'segment-block take-'+item.take);
+    block.style.flexGrow=String(item.outMs-item.inMs);
+    tip(block,t('jumpClip')+' '+item.take+' '+clock(item.inMs/1000));
+    block.onclick=()=>move(item.inMs/1000);rail.append(block);
+    const row=el('div','','segment-row'),label=el('button',item.take+'  '+clock(item.inMs/1000)+' – '+clock(item.outMs/1000),'segment-label');
+    label.onclick=()=>move(item.inMs/1000);tip(label,t('jumpClip')+' '+item.take+' '+clock(item.inMs/1000));
+    const placed=el('span',clock(item.startMs/1000)+' – '+clock(item.endMs/1000),'segment-position');
+    const up=action('↑',()=>changeEdit(TakepairEdit.reorder(segments,idx,-1)),'soft');
+    const down=action('↓',()=>changeEdit(TakepairEdit.reorder(segments,idx,1)),'soft');
+    const remove=el('button','','icon');remove.append(icon('trash'));remove.onclick=()=>changeEdit(segments.filter((_,i)=>i!==idx));
+    tip(up,t('up'));tip(down,t('down'));tip(remove,t('removeClip'));up.disabled=idx===0;down.disabled=idx===items.length-1;
+    row.append(label,placed,up,down,remove);list.append(row);
+  }
+}
+function changeEdit(next){
+  editHistory.push(segments);if(editHistory.length>50)editHistory.shift();
+  segments=next;dirty=true;renderEdit();
+}
+function addSegment(take){
+  if(videos().length&&!clips[take==='A'?0:1].url){toast(t('missingTake'));return}
+  move(position);const item=TakepairEdit.segment(take,inPoint,outPoint,duration);
+  if(!item){toast(t('invalidRange'));return}
+  changeEdit([...segments,item]);
+}
+$('#markIn').onclick=()=>{move(position);inPoint=position;renderEdit()};
+$('#markOut').onclick=()=>{move(position);outPoint=position;renderEdit()};
+$('#addA').onclick=()=>addSegment('A');
+$('#addB').onclick=()=>addSegment('B');
+$('#undoEdit').onclick=()=>{if(editHistory.length){segments=editHistory.pop();dirty=true;renderEdit()}};
+$('#savePlan').onclick=()=>{
+  if(!segments.length)return;
+  const data=TakepairEdit.editPlan(segments,clips.map(nameOf));
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  const a=el('a');a.href=url;a.download='takepair-edit-plan.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+};
 function toast(msg){const b=$('#toast');b.textContent=msg;b.hidden=false;clearTimeout(timer);timer=setTimeout(()=>b.hidden=true,3400)}
 function dialog(title,...children){
   stop();$('#modal h2').textContent=title;$('#content').replaceChildren(...children);modal.showModal();
@@ -162,8 +220,8 @@ function removeSource(x){
   x.v.hidden=true;x.p.querySelector('canvas').hidden=false;
 }
 function reset(){
-  stop();sound=-1;dirty=false;comment.value='';target='AB';winner='';notes=[];
-  duration=span(videos().map(x=>x.v.duration));
+  stop();sound=-1;dirty=false;comment.value='';target='AB';winner='';notes=[];segments=[];editHistory=[];inPoint=0;
+  duration=span(videos().map(x=>x.v.duration));outPoint=duration;
   if(!videos().length)showDemoNotes();
   if(videos().length===2&&Math.abs(clips[0].v.duration-clips[1].v.duration)>.1)toast(t('limit'));
   move(0);render();

@@ -7,6 +7,8 @@ Takepair focuses on the repeated review-and-edit loop for short AI-generated vid
 - [x] Shared playback, speed and seeking
 - [x] Timestamped notes and preferred-take selection
 - [x] Plain-text review export
+- [x] Select in/out ranges from A/B and build a contiguous edit plan; reorder, remove and undo
+- [x] Download versioned JSON edit plan (not rendered video)
 - [x] Unit tests for review logic
 
 ## Next milestone: Windows technical proof
@@ -17,7 +19,7 @@ Takepair focuses on the repeated review-and-edit loop for short AI-generated vid
 - [ ] Audit licenses of any incorporated components
 
 ## Editing MVP
-- [ ] Select useful segments from alternate takes and place them on one continuous timeline
+- [ ] Preview the assembled sequence and render selected segments into actual video
 - [ ] Split, trim, reorder, ripple delete and undo
 - [ ] Save reusable named text and background presets
 - [ ] Adjustable safe-zone overlays for Reels, TikTok and Shorts; never bake guides into video

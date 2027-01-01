@@ -48,6 +48,19 @@
 <button class="soft" id="sound" data-i="mute" data-tip="sound"></button>
 </div>
 </div>
+<section id="editor" aria-labelledby="editTitle">
+<div class="row edit-heading"><h2 id="editTitle" data-t="assembly"></h2><div class="spacer"></div><output id="editDuration">00:00.0</output></div>
+<div class="edit-range">
+<button id="markIn" class="soft"><span data-t="markIn"></span><output id="inPoint"></output></button>
+<button id="markOut" class="soft"><span data-t="markOut"></span><output id="outPoint"></output></button>
+<button id="addA" class="purple" data-t="addA"></button>
+<button id="addB" class="purple alt" data-t="addB"></button>
+</div>
+<div class="local edit-hint" data-t="editHint"></div>
+<div id="sequence" aria-label="Montage timeline"></div>
+<div id="segments"></div>
+<div class="row edit-actions"><button id="undoEdit" class="soft" data-t="undoEdit"></button><div class="spacer"></div><button id="savePlan" class="black" data-t="savePlan"></button></div>
+</section>
 <div class="local" data-i="lock" data-t="privacy"></div>
 </section>
 <aside>
@@ -70,6 +83,7 @@
 <div id="toast" role="status" hidden></div>
 <script src="scene.js"></script>
 <script src="review.js"></script>
+<script src="edit.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
