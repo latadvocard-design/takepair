@@ -26,7 +26,7 @@
 <section id="viewer">
 <div class="row view-tabs" role="group" aria-label="View">
 <div class="switch"><button id="compareMode" data-t="compareMode" aria-pressed="true"></button><button id="resultMode" data-t="resultMode" aria-pressed="false" disabled></button></div>
-<div class="spacer"></div><span id="previewSource" class="tag" hidden></span>
+
 </div>
 <div class="views">
 <div id="panelA" class="panel">
@@ -40,8 +40,9 @@
 <input type="file" accept="video/*" hidden>
 </div>
 </div>
-<div id="player">
-<div class="timer"><output id="now">00:00.0</output><div class="timeline"><input id="seek" type="range" value="0" min="0" max="8" step="0.01" data-tip="seek"><div id="markers"></div></div><span id="end">00:08.0</span></div>
+<div id="player" class="playbox">
+<div class="timer"><output id="now">00:00.0</output><div class="timeline"><input id="seek" type="range" value="0" min="0" max="8" step="0.001" data-tip="seek"></div><span id="end">00:08.0</span></div>
+<div id="rangeRail" tabindex="0" data-tip="rangeDrag"><div id="markers"></div><div id="selectionBand" hidden></div></div><div class="range-caption" data-t="rangeDrag"></div>
 <div class="row controls">
 <button id="speed" data-tip="speed" class="soft">1×</button>
 <div class="center">
@@ -49,34 +50,39 @@
 <button id="play" class="black" data-i="play" data-tip="play"></button>
 <button id="next" class="icon" data-i="next" data-tip="next"></button>
 </div>
-<button class="soft" id="sound" data-i="mute" data-tip="sound"></button>
+<label class="fps-label"><span data-t="fps"></span><select id="fps"><option value="auto" data-t="autoFps"></option><option>24</option><option>25</option><option>30</option><option>50</option><option>60</option></select></label><button class="soft" id="sound" data-i="mute" data-tip="sound"></button>
 </div>
 </div>
 <section id="editor" aria-labelledby="editTitle">
 <div class="row edit-heading"><h2 id="editTitle" data-t="assembly"></h2><div class="spacer"></div><output id="editDuration">00:00.0</output></div>
-<div class="edit-range" id="sourceRange">
-<button id="markIn" class="soft"><span data-t="markIn"></span><output id="inPoint"></output></button>
-<button id="markOut" class="soft"><span data-t="markOut"></span><output id="outPoint"></output></button>
-<button id="addA" class="purple" data-t="addA"></button>
-<button id="addB" class="purple alt" data-t="addB"></button>
-</div>
-<div class="local edit-hint" id="editHint" data-t="editHint"></div>
+<div class="local edit-hint" data-t="editHint"></div>
 <div id="sequence" aria-label="Montage timeline"></div>
 <div id="segments"></div>
 <div class="row edit-actions"><button id="undoEdit" class="soft" data-t="undoEdit"></button><div class="spacer"></div><button id="viewResult" class="purple" data-i="play" data-t="viewResult" disabled></button></div>
 </section>
 <div class="local" data-i="lock" data-t="privacy"></div>
 </section>
-<aside>
+<section id="resultPanel" hidden>
+<div class="row result-heading"><h2 data-t="resultMode"></h2><div class="spacer"></div><span id="previewSource" class="tag"></span></div>
+<div class="panel result-media">
+<div class="media" id="previewA"><canvas></canvas><video muted playsinline hidden preload="auto"></video></div>
+<div class="media" id="previewB" hidden><canvas></canvas><video muted playsinline hidden preload="auto"></video></div>
+</div>
+<div id="resultPlayer" class="playbox">
+<div class="timer"><output id="resultNow">00:00.000</output><div class="timeline"><input id="resultSeek" type="range" min="0" max="0" step="0.001" value="0" data-tip="seek"></div><span id="resultEnd">00:00.0</span></div>
+<div class="row result-controls"><button id="resultBack" class="icon" data-i="back" data-tip="back"></button><button id="resultPlay" class="black" data-i="play" data-tip="play"></button><button id="resultNext" class="icon" data-i="next" data-tip="next"></button><div class="spacer"></div><button id="resultSound" class="soft" data-i="audio" data-tip="previewAudio"></button></div>
+</div>
+</section>
+<aside id="libraryPanel">
 <div class="row"><h2 data-t="notes"></h2><span id="count"></span></div>
 <form id="form">
-<div class="row"><button type="button" id="stamp" data-tip="stamp" data-i="time"><span>00:00.0</span></button>
-<div class="spacer"></div><div class="switch" id="target"><button type="button" data-v="A">A</button><button type="button" data-v="B">B</button><button type="button" data-v="AB" data-t="both" aria-pressed="true"></button></div></div>
-<button class="purple full quick-mark" id="add" data-t="add" data-i="plus"></button>
+<div class="row"><output id="stamp">00:00.000</output>
+<div class="spacer"></div><div class="switch" id="target"><button type="button" data-v="A">A</button><button type="button" data-v="B">B</button><button type="button" data-v="AB" data-t="both"></button></div></div>
+<div class="range-select"><button type="button" id="markIn" class="soft"><span data-t="markIn"></span><output id="inPoint">—</output></button><button type="button" id="markOut" class="soft"><span data-t="markOut"></span><output id="outPoint">—</output></button></div>
+<button class="purple full quick-mark" id="add" data-t="add" data-i="plus" disabled></button>
 <details id="noteDetails"><summary data-t="optionalComment"></summary><textarea maxlength="1200" rows="2" id="comment" data-tip="comment"></textarea></details>
 </form>
-<div id="list"></div>
-<p id="previewNote" class="local" data-t="previewNote" hidden></p>
+<div class="row list-tools"><span class="local" data-t="dragHint"></span><button id="sortNotes" class="soft" data-t="sortTime"></button></div><div id="list"></div>
 </aside>
 </div>
 </main>

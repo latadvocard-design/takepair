@@ -41,3 +41,21 @@ test('preview uses the reordered timeline, not original segment order',()=>{
   assert.deepEqual(locate(l,0),{index:0,atMs:0,sourceMs:5000});
   assert.deepEqual(locate(l,1000),{index:1,atMs:1000,sourceMs:2000});
 });
+test('both creates two alternative excerpts, not an automatically assembled pair',()=>{
+  const {alternatives}=require('../dist/edit.js');
+  const a=alternatives('AB',5,6,8,7);
+  assert.deepEqual(a.map(x=>[x.number,x.take,x.inMs,x.outMs,x.text]),[[7,'A',5000,6000,''],[7,'B',5000,6000,'']]);
+  assert.deepEqual(alternatives('A',6,5,8,8),[]);
+});
+test('drag inserts at the intended boundary without changing input',()=>{
+  const {moveTo}=require('../dist/edit.js');
+  assert.deepEqual(moveTo(['A','B','C'],0,3),['B','C','A']);
+  assert.deepEqual(moveTo(['A','B','C'],2,0),['C','A','B']);
+  assert.deepEqual(moveTo(['A','B','C'],1,2),['A','B','C']);
+});
+test('frame stepping uses the selected rate, rather than a tenth of a second',()=>{
+  const {frameStep}=require('../dist/edit.js');
+  assert.equal(frameStep(1,1,25),1.04);
+  assert.equal(frameStep(1,-1,25),.96);
+  assert.equal(frameStep(0,-1,30),0);
+});

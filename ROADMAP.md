@@ -5,9 +5,9 @@ Takepair focuses on the repeated review-and-edit loop for short AI-generated vid
 ## Available in the prototype
 - [x] Side-by-side video comparison
 - [x] Shared playback, speed and seeking
-- [x] One-click numbered markers with optional comments
+- [x] Numbered range selections, A/B alternatives and optional comments
 - [x] Plain-text review export
-- [x] Select in/out ranges from A/B and build a contiguous edit plan; reorder, remove and undo
+- [x] Select ranges, drag excerpts into a contiguous assembly; drag to reorder, remove and undo
 - [x] Download versioned JSON edit plan (not rendered video)
 - [x] Unit tests for review logic
 
@@ -18,8 +18,8 @@ Takepair focuses on the repeated review-and-edit loop for short AI-generated vid
 - [ ] Test handing the finished video to installed LocalSend for delivery to another device
 - [ ] Audit licenses of any incorporated components
 
-## Editing MVP
-- [x] Preview the assembled sequence in a single player
+## Editing MVP (separate full editor after selection)
+- [x] Preview the assembled sequence in an independent third player
 - [ ] Render selected segments into actual video
 - [ ] Split, trim, reorder, ripple delete and undo
 - [ ] Save reusable named text and background presets

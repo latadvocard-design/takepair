@@ -30,11 +30,26 @@
     [result[index],result[next]]=[result[next],result[index]];
     return result;
   }
+  // Drop before a boundary in the original list, allowing insertion at either end.
+  function moveTo(items,index,boundary) {
+    if(!Number.isInteger(index)||!Number.isInteger(boundary)||index<0||index>=items.length||boundary<0||boundary>items.length)return items.slice();
+    const result=items.slice(),[item]=result.splice(index,1);
+    result.splice(boundary>index?boundary-1:boundary,0,item);
+    return result;
+  }
+  function alternatives(take,start,end,duration,number,text=''){
+    return (take==='AB'?['A','B']:[take]).map(t=>segment(t,start,end,duration)).filter(Boolean)
+      .map(s=>({...s,number,at:s.inMs/1000,text:text.trim()}));
+  }
+  function frameStep(at,direction,fps) {
+    if(!Number.isFinite(fps)||fps<=0)fps=30;
+    return Math.max(0,(Math.round(at*fps)+direction)/fps);
+  }
   function editPlan(items,sources) {
     const clips=layout(items);
     return {format:'takepair-edit-plan',version:1,timeUnit:'ms',sources:{A:sources[0],B:sources[1]},durationMs:clips.at(-1)?.endMs||0,clips};
   }
-  const api={segment,layout,locate,reorder,editPlan};
+  const api={segment,layout,locate,reorder,moveTo,alternatives,frameStep,editPlan};
   if(typeof module!=='undefined')module.exports=api;
   else root.TakepairEdit=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -15,6 +15,6 @@ function numberedMark(number,at,take,text=''){
 }
 function report(names,duration,notes,choice,t,showChoice=true){
   return ['Takepair', 'A · '+names[0], 'B · '+names[1],t('range')+' · '+clock(duration),
-    ...(showChoice?[t('best')+' · '+(choice||t('undecided'))]:[]),'',...ordered(notes).map(n=>(n.number?'#'+n.number+' ':'')+clock(n.at)+' ['+(n.take==='AB'?'A+B':n.take)+']'+(n.text?' '+n.text:''))].join('\n');
+    ...(showChoice?[t('best')+' · '+(choice||t('undecided'))]:[]),'',...ordered(notes).map(n=>(n.number?'#'+n.number+' ':'')+(clock(n.at)+(Number.isFinite(n.outMs)?' – '+clock(n.outMs/1000):''))+' ['+(n.take==='AB'?'A+B':n.take)+']'+(n.text?' '+n.text:''))].join('\n');
 }
 if(typeof module!=='undefined')module.exports={clock,span,ordered,numberedMark,report};

@@ -7,10 +7,10 @@ Takepair is an early-stage, local-first tool for creators who work with multiple
 ## What works today
 
 - Side-by-side synchronized A/B playback with a shared timeline.
-- Local video imports, slow playback and 0.1-second stepping.
-- One-click numbered markers for either or both takes, with optional comments.
-- Mark in/out points on the shared playhead, add excerpts from A or B to a continuous assembly, reorder and delete segments, undo assembly changes, and download a versioned JSON edit plan.
-- Single-window playback of the resulting sequence, with scrubbing, source audio and switching back to A/B comparison.
+- Local video imports, slow playback and frame-interval stepping with estimated or manually selected FPS.
+- Numbered range selections for A, B or both alternatives, with optional comments.
+- Select ranges by dragging under the shared playhead or setting endpoints, drag saved excerpts into a continuous assembly, drag to reorder, delete, undo, and download a versioned JSON edit plan.
+- Independent third player for the assembled sequence, preserving both source views, with its own scrubber and audio.
 - Optional text report and JSON edit plan.
 - English and Russian interface; a built-in synthetic demo.
 - Unit tests for review timing and report generation.
@@ -26,15 +26,15 @@ See [ROADMAP.md](ROADMAP.md) for planned Windows editing, reusable text presets,
 Download and extract the source, then open `dist/index.html` in a modern desktop browser. Choose **EN** in the header. For a hosted version, serve the contents of `dist/` as static files. No API key, build or registration is needed by the app.
 
 1. Press play to compare the two built-in animated illustrations, or choose two local video files together. The first file returned by your picker is A. Select a take’s name to replace only that file.
-2. Both takes start at zero. Scrub the shared timeline, try 0.5× or 0.25× speed, or step 0.1 seconds at a time. The speaker button selects the audio source. The example is silent.
-3. Click **Add marker** at any moment, even while playing. Markers are numbered automatically; comments are optional. Click a marker to revisit its source time.
-4. Open **Report** and copy or download the optional UTF-8 text report **before leaving the page**. The report includes file names and text, including any unfinished note in the editor. Review them before sharing.
+2. Both takes start at zero. Scrub the shared timeline, try 0.5× or 0.25× speed, or step by the selected frame interval. The speaker button selects the audio source. The example is silent.
+3. Drag a range on the strip below the player or mark its start and end in the side panel. Choose A, B or Both, then **Save excerpt**. Both saves two alternatives, not two automatically assembled clips. Comments are optional.
+4. Open **Report** and copy or download the optional UTF-8 text report **before leaving the page**. The report includes file names and text. Review them before sharing.
 
 ## Assemble selected segments
 
-Move the shared playhead to the start of an excerpt and click **Set in**. Move it to the end and click **Set out**, then choose **+ Take A** or **+ Take B**. Repeat to form the intended sequence. Use the arrows to reorder, remove an excerpt to close its gap, or undo the last assembly change. Clicking an excerpt jumps to its source start. The optional **Plan JSON** button in Report downloads a JSON document with source names, source in/out points and contiguous output positions in integer milliseconds.
+Drag a saved excerpt into the assembly, or click its + button. The excerpt library is chronological by default; dragging items in the library switches it to manual order. Drag the colored blocks to reorder the assembly, remove an excerpt to close its gap, or undo. The optional **Plan JSON** button exports source names, source in/out points and output positions.
 
-Click **Preview assembly** to play the selected excerpts sequentially in a single Result window. Scrub on the output timeline, or switch back to Compare A/B. Browser decoding may cause brief delays at cuts. MP4 export is not implemented yet. The optional JSON plan contains filenames; it is not a project-transfer feature.
+Click **Preview assembly** to watch in the third Result player, with independent seeking and source audio. Both source views stay in place and the excerpt library moves below. Arrow keys step the last active player even when a button has focus. Auto FPS estimates common rates from displayed frames during playback, defaults to 30 until measured, and supports manual overrides. Exact frame indexing, especially for variable-frame-rate files, is not guaranteed. Browser decoding may cause brief delays at cuts. MP4 export and the separate full editing workspace are planned, not implemented.
 
 ## Example review
 
