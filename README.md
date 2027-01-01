@@ -1,6 +1,21 @@
 # Takepair
 
-Review two short video takes on one timeline. Pause at the instant when a gesture changes, compare both versions, and send an editor a timestamped list of fixes.
+Takepair is an early-stage, local-first tool for creators who work with multiple takes of short AI-generated videos. It helps them compare two versions, select the better take, and record timestamped feedback without uploading their footage.
+
+**Current version:** an offline, dependency-free browser prototype for desktop use. The planned product is a Windows video editor for short-form creators, with a workflow built around comparing, selecting, editing and exporting AI-generated takes.
+
+## What works today
+
+- Side-by-side synchronized A/B playback with a shared timeline.
+- Local video imports, slow playback and 0.1-second stepping.
+- Timestamped notes for either or both takes.
+- Selecting the preferred take and exporting a text review.
+- English and Russian interface; a built-in synthetic demo.
+- Unit tests for review timing and report generation.
+
+## Roadmap
+
+See [ROADMAP.md](ROADMAP.md) for planned Windows editing, reusable text presets, adjustable social-media safe zones, local MP4 export and LocalSend integration. These features are not implemented yet. Community feedback and reproducible test cases are welcome.
 
 **[Русская инструкция](README.ru.md)** · English and Russian interface · No dependencies · Runs offline
 
